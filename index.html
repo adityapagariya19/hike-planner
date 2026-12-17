@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+  <meta name="description" content="Explore six hiking routes with Hike Planner 3D. Fly over a mountain trail in 3D, read the field journal and make your own day-by-day plan.">
+  <meta name="author" content="Aditya Pagariya">
+  <meta name="theme-color" content="#112e29">
+  <title>Hike Planner — Interactive Hiking Trails & Trip Planning</title>
+  <link rel="icon" href="images/summit.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/barlow.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="images/dolomites.webp" as="image">
+  <link rel="stylesheet" href="css/ridges.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/panels.css">
+  <link rel="stylesheet" href="css/expedition.css">
+  <script defer src="js/journeys.js"></script>
+  <script defer src="js/terrain.js"></script>
+  <link rel="stylesheet" href="css/studio.css">
+  <link rel="stylesheet" href="css/motion.css">
+  <script defer src="js/itinerary.js"></script>
+  <script defer src="js/planner.js"></script>
+  <script defer src="js/app.js"></script>
+  <script defer src="js/sky.js"></script>
+  <script defer src="js/atlas-data.js"></script>
+  <script defer src="js/atlas.js"></script>
+  <script defer src="js/motion.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="i-night" viewBox="0 0 24 24"><path d="M20.9 14.1A9.3 9.3 0 0 1 9.85 3.05a9.21 9.21 0 1 0 11.05 11.05Z"/></symbol>
+    <symbol id="i-day" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4c0-1.1 1.1-1.65 2-1.1l13 8c.85.52.85 1.68 0 2.2l-13 8C7.1 21.65 6 21.1 6 20z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4.4" d="M7.5 5.2v13.6m9-13.6v13.6"/></symbol>
+    <symbol id="i-world" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.7"/><ellipse cx="12" cy="12" rx="4.3" ry="9.7"/><path d="M2.6 12h18.8M4 6.5Q12 10 20 6.5M4 17.5Q12 14 20 17.5"/></symbol>
+    <symbol id="i-flight" viewBox="0 0 24 24"><path d="M10 9V5c0-2 1-3.5 2-3.5S14 3 14 5v4l8 5v2l-8-2v5l3 2v1l-5-1-5 1v-1l3-2v-5l-8 2v-2Z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4.5Z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.5 2"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 18H17a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h9.5"/></symbol>
+    <symbol id="i-mountain" viewBox="0 0 24 24"><path d="m1.5 19 7-13 4.2 7.5m-8-0.5 2.4.7L9 12l2.3 1.6M10 19l6.6-12 6.1 12zM1.5 19H10"/></symbol>
+    <symbol id="i-level" viewBox="0 0 24 24"><path stroke-width="3" d="M5 19v-4m7 4V9m7 10V4"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4m8-4v4M4 10h16"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="m2 5 6.5-2.5 7 3L22 3v16l-6.5 2.5-7-3L2 21zm6.5-2.5v16m7-13v16"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h7m5 0h4M4 12h3m5 0h8M4 18h8m5 0h3"/><circle cx="13.5" cy="6" r="2.1"/><circle cx="9.5" cy="12" r="2.1"/><circle cx="14.5" cy="18" r="2.1"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m16 8-2 6-6 2 2-6z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 15v4.5A1.5 1.5 0 0 0 4.5 21h15a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM6 11.5h1"/></symbol>
+    <symbol id="i-restore" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+    <symbol id="i-tent" viewBox="0 0 24 24"><path d="m4 20 10-17m6 17L10 3M1.5 20h21M9 20l3-5 3 5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2.5-10-1v14c4-1.5 7-1 10 1 3-2 6-2.5 10-1V5c-4-1.5-7-1-10 1Zm0 0v14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18m-14 0 1-3h8l1 3M5 6l1 13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-13m-9 4v7m4-7v7"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="5"/><path d="M12 3v18M7 3.7 5 5m12-1.3L19 5"/></symbol>
+  </svg>
+  <a class="skip-link" href="#journeys">Skip to journeys</a>
+  <header class="site-header" id="header">
+    <div class="nav-inner">
+      <a href="#home" class="brand" aria-label="Hike Planner 3D home"><svg viewBox="0 0 54 35" aria-hidden="true"><path d="M0 34 20 1l6.7 11.2L33.4 1 54 34H28.8l-5-8h15.5l-5.8-9.6L23 34h-9l8.1-13.9L20 16.6 9.4 34Z" fill="currentColor"/></svg><span>Hike Planner </span></a>
+      <nav class="main-nav" aria-label="Main"><a href="#journeys">Hiking routes</a><a href="#flyover">3D trail</a><a href="#atlas">World atlas</a><a href="#crossing">Trail map</a><a href="#journal">Field notes</a></nav>
+      <div class="nav-tools">
+        <button class="saved-link" data-action="saved" aria-label="Saved journeys" title="Saved journeys"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg><span id="save-count" hidden></span></button>
+        <button class="btn header-plan" data-action="plan">Plan a trip</button>
+        <button class="menu-btn" aria-label="Open menu" data-action="menu"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section id="home" class="hero" aria-label="Featured journeys" aria-roledescription="carousel">
+      <h1 class="sr" id="active-title">Dolomites, Northern Italy — Seceda Ridge</h1>
+      <div class="landscapes">
+      <div class="scene scene--dolomites current" data-scene="dolomites" aria-hidden="false">
+        <div class="plate">
+          <img class="sky" src="images/dolomites.webp" alt="A hiker follows a narrow ridge under the pale cliffs of the Dolomites." width="1672" height="941" fetchpriority="high">
+          <div class="heading">
+            <span class="location"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Northern Italy</span>
+            <div class="destination">dolomites</div>
+          </div>
+          <img class="mountain" src="images/dolomites.webp" alt="" width="1672" height="941" fetchpriority="high">
+        </div>
+      </div>
+      <div class="scene scene--patagonia" data-scene="patagonia" aria-hidden="true">
+        <div class="plate">
+          <img class="sky" src="images/patagonia.webp" alt="Pink morning light on the peaks of Fitz Roy above a glacial lake." width="1672" height="941" fetchpriority="low">
+          <div class="heading">
+            <span class="location"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Argentina</span>
+            <div class="destination">patagonia</div>
+          </div>
+          <img class="mountain" src="images/patagonia.webp" alt="" width="1672" height="941" fetchpriority="low">
+        </div>
+      </div>
+      <div class="scene scene--iceland" data-scene="iceland" aria-hidden="true">
+        <div class="plate">
+          <img class="sky" src="images/iceland.webp" alt="Atlantic breakers on black sand below Iceland’s grassy coastal cliffs." width="1672" height="941" fetchpriority="low">
+          <div class="heading">
+            <span class="location"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>South Coast</span>
+            <div class="destination">iceland</div>
+          </div>
+          <img class="mountain" src="images/iceland.webp" alt="" width="1672" height="941" fetchpriority="low">
+        </div>
+      </div>
+      </div>
+      <canvas id="sky-life" aria-hidden="true"></canvas>
+      <div class="hero-controls">
+        <div class="hero-info">
+          <div class="feature-copy" aria-live="polite">
+            <h2 id="route-name">Seceda Ridge</h2>
+            <div id="hero-facts" class="facts"><span><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>5 days</span><span><svg class="icon" aria-hidden="true"><use href="#i-route"/></svg>46 km</span><span><svg class="icon" aria-hidden="true"><use href="#i-level"/></svg>Moderate</span></div>
+          </div>
+          <div class="hero-actions">
+            <button class="btn" data-action="explore"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>Explore journey</button>
+            <button class="btn ghost fly-launch" id="launch"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>3D flyover</span></button>
+            <button class="sound-btn round" aria-label="Play ambient sound" title="Ambient sound" aria-pressed="false" data-action="sound"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
+          </div>
+        </div>
+        <button type="button" id="creator" class="credit" aria-haspopup="dialog" title="Open creator pass">
+          <span class="made-by">Website created by</span>
+          <span class="signature">Aditya Pagariya</span>
+          <span class="prn">PRN 202501103729</span>
+        </button>
+        <div class="switcher" role="group" aria-label="Change featured journey">
+          <div class="counter">
+            <button id="motion-control" aria-label="Pause automatic animation" title="Pause automatic animation"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
+            <span id="slide-num">01</span><span class="meter"><i></i></span><span>03</span>
+            <button aria-label="Previous journey" data-action="prev"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></button>
+            <button aria-label="Next journey" data-action="next"><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></button>
+          </div>
+          <div class="thumbs">
+            <button type="button" data-slide="0" aria-label="Show Dolomites" aria-pressed="true"><img src="images/dolomites-small.webp" alt=""></button>
+            <button type="button" data-slide="1" aria-label="Show Patagonia" aria-pressed="false"><img src="images/patagonia-small.webp" alt=""></button>
+            <button type="button" data-slide="2" aria-label="Show Iceland" aria-pressed="false"><img src="images/iceland-small.webp" alt=""></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- The scroll track drives the camera, trail and stage navigator together. -->
+    <section class="flyover" id="flyover" aria-labelledby="fly-title">
+      <div class="fly-stage">
+        <div class="twilight" aria-hidden="true"></div>
+        <div class="fly-top">
+          <div class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-cube"/></svg>3D trail <span class="trail-where" id="trail-where">Dolomites</span></div>
+          <a href="#journeys" class="quiet">Skip to journeys</a>
+        </div>
+        <div class="fly-visual" id="fly-visual">
+          <canvas id="terrain" aria-hidden="true"></canvas>
+          <canvas id="trail-line" aria-hidden="true"></canvas>
+          <div class="pin-label" id="terrain-flag" aria-hidden="true"></div>
+          <div class="model-tools">
+            <button class="reset" id="lighting" title="Switch to twilight" aria-label="Switch to twilight" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-night"/></svg></button>
+            <span><svg class="icon" aria-hidden="true"><use href="#i-rotate"/></svg>Drag to rotate</span>
+            <button class="reset" data-action="reset" title="Reset the view" aria-label="Reset 3D view"><svg class="icon" aria-hidden="true"><use href="#i-restore"/></svg></button>
+          </div>
+        </div>
+        <div class="fly-copy">
+          <div id="trail-day" class="trail-day"></div>
+          <h2 class="display" id="fly-title">Ortisei</h2>
+          <p id="trail-desc"></p>
+          <div class="trail-buttons"><button class="btn fly-play" id="fly-play"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>Play tour</span></button><button class="btn ghost" data-action="explore">Itinerary</button></div>
+        </div>
+        <div class="fly-bottom">
+          <div id="stage-switch" class="stage-switch" role="group" aria-label="Select a stage"></div>
+          <span class="model-caption">Artistic terrain model</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="collection section" id="journeys" aria-labelledby="journeys-title">
+      <div class="section-heading reveal">
+        <div>
+          <div class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-compass"/></svg>The collection</div>
+          <h2 id="journeys-title" class="display">Choose your trail</h2>
+        </div>
+        <div class="filters" role="group" aria-label="Filter journeys">
+          <button data-filter="All" aria-pressed="true">All journeys</button>
+          <button data-filter="Mountain" aria-pressed="false">Mountains</button>
+          <button data-filter="Coast" aria-pressed="false">Coast</button>
+          <button data-action="filters" aria-label="More filters" class="more-filters"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg><span hidden id="filter-count"></span></button>
+        </div>
+      </div>
+      <div id="matches" role="status" class="sr"></div>
+      <div id="gallery" class="gallery"></div>
+    </section>
+    <section class="atlas" id="atlas" aria-labelledby="atlas-title">
+      <canvas class="night-sky" aria-hidden="true"></canvas>
+      <div class="planet" id="planet">
+        <canvas class="earth" aria-hidden="true"></canvas>
+        <canvas class="airspace" aria-hidden="true"></canvas>
+        <div class="planet-hint"><svg class="icon" aria-hidden="true"><use href="#i-rotate"/></svg>Drag the globe</div>
+        <button class="reset globe-home" title="Recenter globe" aria-label="Recenter globe"><svg class="icon" aria-hidden="true"><use href="#i-restore"/></svg></button>
+      </div>
+      <div class="atlas-copy">
+        <div class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-world"/></svg>World atlas</div>
+        <div class="atlas-focus" aria-live="polite">
+          <h2 id="atlas-title" class="display"></h2>
+          <div id="coordinates" class="micro"></div>
+          <p id="atlas-text"></p>
+        </div>
+        <button class="btn" id="open-atlas-route"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>Explore journey</button>
+      </div>
+      <div class="atlas-runway">
+        <div class="atlas-control"><span><svg class="icon" aria-hidden="true"><use href="#i-flight"/></svg>Fly to a destination</span><button id="world-tour"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Play world tour</button></div>
+        <div class="world-choices" role="group" aria-label="Fly to a destination"></div>
+      </div>
+    </section>
+    <section id="crossing" aria-labelledby="crossing-title">
+      <div class="island-stage">
+        <div class="island-top">
+          <div class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>Foldout trail map</div>
+          <a class="quiet" href="#about">Skip map</a>
+        </div>
+        <div class="island-heading">
+          <div class="micro">Portugal &nbsp; / &nbsp; 4 days &nbsp; / &nbsp; 31 km</div>
+          <h2 class="display" id="crossing-title">Madeira</h2>
+        </div>
+        <div class="folio" aria-hidden="true">
+          <div class="hinges"></div>
+          <div class="pocket-compass">
+            <div class="rim"></div><div class="rim"></div><div class="rim"></div>
+            <div class="dial"><svg viewBox="-100 -100 200 200" class="bearings"></svg></div>
+            <div class="pointer"><div></div></div><div class="glass"></div>
+          </div>
+        </div>
+        <div class="island-days">
+          <div class="fold-tabs" aria-label="Madeira stages" role="group"></div>
+          <div class="island-copy" aria-live="polite"><h3></h3><p></p></div>
+          <button class="btn" data-plan="madeira"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>Plan this hike</button>
+        </div>
+        <div class="island-bottom micro"><span>Scroll to trace the route</span><span>Illustrated map</span></div>
+      </div>
+    </section>
+    <section id="about" class="story section">
+      <div class="story-copy reveal">
+        <div class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-mountain"/></svg>Our story</div>
+        <h2 class="display">A slower way<br>to see the world.</h2>
+        <p>On a map, the walk from one mountain hut to the next is a thin line. On foot, it’s a cold stream, a long lunch on a flat rock and a change in the weather you can smell before you see.</p>
+        <p>Hike Planner brings six hiking routes to life. We sketch each journey around the places worth slowing down for, with room for you to make it your own.</p>
+        <button class="btn dark" data-action="plan">Plan a trip</button>
+      </div>
+      <div class="photo-stack" aria-label="Walking journal photographs">
+        <figure data-caption="The day before the walk"><img src="images/map.webp" alt="Two friends sharing a trail map." loading="lazy"></figure>
+        <figure data-caption="Last light at the rifugio"><img src="images/hut.webp" alt="A mountain hut at dusk." loading="lazy"></figure>
+        <figure data-caption="A morning in the Dolomites"><img src="images/walkers.webp" alt="Two hikers crossing a meadow in misty mountains." loading="lazy"></figure>
+        <button class="turn-photo round" data-action="photo" aria-label="Show next photograph"><svg class="icon" aria-hidden="true"><use href="#i-rotate"/></svg></button>
+      </div>
+    </section>
+    <section id="journal" class="journal section" aria-labelledby="notes-title">
+      <div class="section-heading reveal">
+        <div>
+          <div class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>The journal</div>
+          <h2 class="display" id="notes-title">Field notes</h2>
+        </div>
+      </div>
+      <div class="articles" id="articles"></div>
+    </section>
+    <section id="questions" class="questions section">
+      <div class="reveal">
+        <div class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>Planning tips</div>
+        <h2 class="display">Before you go</h2>
+      </div>
+      <div class="faq-list reveal">
+        <details><summary>What’s included in a journey?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Each idea includes a suggested length, an approximate walking distance, a pace and a day-by-day outline. Use it to start a plan. Hike Planner doesn’t arrange travel, guides or accommodation.</p></details>
+        <details><summary>How do I choose the right pace?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Leisurely routes have shorter days and time for stops. Moderate routes mix longer walks with climbs. Challenging routes include sustained climbs, steeper sections or several long days in a row. Open the filters to compare routes by pace and length.</p></details>
+        <details><summary>Can I use the 3D trail for navigation?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>The flyover is an illustration of the stages. The terrain, trail line and distances are approximate. Use a current local trail map and confirm conditions, access and closures before going.</p></details>
+        <details><summary>Where are my plans saved?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Saved journeys and trip plans stay in this browser if it allows local storage. Download a copy of your itinerary to keep it on your device or share it with a walking partner.</p></details>
+        <details><summary>Can I change the dates later?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Yes. Open your saved plan, choose Edit plan and pick a new start date. Every day in your itinerary moves with it. You can also leave the dates open while you compare routes.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="footer-nav">
+      <a href="#home" class="brand" aria-label="Hike Planner 3D home"><svg viewBox="0 0 54 35" aria-hidden="true"><path d="M0 34 20 1l6.7 11.2L33.4 1 54 34H28.8l-5-8h15.5l-5.8-9.6L23 34h-9l8.1-13.9L20 16.6 9.4 34Z" fill="currentColor"/></svg><span>Hike Planner <sup>3D</sup></span></a>
+      <nav aria-label="Footer"><a href="#journeys">Hiking routes</a><a href="#flyover">3D trail</a><a href="#atlas">World atlas</a><a href="#crossing">Trail map</a><a href="#journal">Field notes</a><a href="#about">Our story</a><a href="#questions">FAQs</a></nav>
+      <a href="#home" class="quiet">Back to top</a>
+    </div>
+    <div class="footer-art" aria-hidden="true"><div>Hike Planner</div><div class="scene--patagonia"><img class="mountain" src="images/patagonia.webp" alt="" loading="lazy"></div></div>
+    <div class="fine"><span>© 2026 Hike Planner</span><button data-action="privacy">Privacy &amp; credits</button></div>
+  </footer>
+  <dialog id="pass" aria-labelledby="pass-title">
+    <button class="round close" id="pass-close" aria-label="Close creator pass"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    <div class="pass-inner">
+      <button class="ticket" id="flip" aria-label="Turn creator pass over" aria-pressed="false">
+        <span class="ticket-face ticket-front">
+          <span class="ticket-photo">
+            <span class="pass-brand"><svg viewBox="0 0 54 35" aria-hidden="true"><path d="M0 34 20 1l6.7 11.2L33.4 1 54 34H28.8l-5-8h15.5l-5.8-9.6L23 34h-9l8.1-13.9L20 16.6 9.4 34Z" fill="currentColor"/></svg><span>Hike Planner <sup>3D</sup></span></span>
+            <span class="pass-stamp">CREATOR<br>PASS</span>
+          </span>
+          <span class="ticket-bio"><span class="micro">Website created by</span><strong id="pass-title">Aditya Pagariya</strong><span class="prn">PRN 202501103729</span></span>
+          <span class="ticket-stub"><svg id="barcode" aria-hidden="true" preserveAspectRatio="none"></svg><span class="signature">Aditya Pagariya</span></span>
+        </span>
+        <span class="ticket-face ticket-back">
+          <span class="micro">Hike Planner 3D / Behind the scenes</span>
+          <span class="signature">Aditya Pagariya</span>
+          <span class="ticket-quote">Six hikes, a folding island map and a globe you can spin offline.</span>
+          <span class="back-tech">HTML · CSS · JavaScript<br>Canvas · WebGL</span>
+          <span class="prn">PRN 202501103729</span>
+        </span>
+      </button>
+    </div>
+    <div class="turn-hint"><svg class="icon" aria-hidden="true"><use href="#i-rotate"/></svg> Tap the pass to turn it over</div>
+  </dialog>
+  <dialog id="panel" aria-labelledby="panel-title">
+    <div class="panel-bar">
+      <button class="panel-back" data-action="back">Back</button>
+      <button class="round close" data-action="close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="panel-inner" id="panel-inner"></div>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
+  <noscript>Please enable JavaScript to explore the trail, read the journal and make a plan.</noscript>
+</body>
+</html>

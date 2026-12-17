@@ -1,0 +1,12 @@
+.DS_Store
+Thumbs.db
+*.log
+*.zip
+node_modules/
+.vscode/
+.idea/
+.env
+.env.*
+
+# Local setup guide for the project owner
+/START-HERE.md
