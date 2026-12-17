@@ -3,7 +3,6 @@
 **Explore six hiking routes, follow the terrain day by day and build a personal itinerary.**
 
 Website created by **Aditya Pagariya**  
-PRN **202501103729**
 
 ![A hiker crossing the Seceda ridgeline in the Dolomites](images/dolomites.webp)
 
