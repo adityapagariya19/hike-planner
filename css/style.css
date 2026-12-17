@@ -1,4 +1,4 @@
-/* Hike Planner 3D | Local type, layout and movement */
+/* Hike Planner | Local type, layout and movement */
 @font-face{font-family:Trail;src:url(../fonts/barlow.ttf) format("truetype");font-weight:700;font-display:swap}
 @font-face{font-family:DM;src:url(../fonts/sans.ttf) format("truetype");font-weight:400;font-display:swap}
 @font-face{font-family:DM;src:url(../fonts/sans-bold.ttf) format("truetype");font-weight:700;font-display:swap}
@@ -212,13 +212,13 @@ body:has(dialog[open]){overflow:hidden}
 .story-copy .display{font-size:clamp(2.85rem,4.9vw,5.6rem);line-height:1.07;margin-bottom:2rem}
 .story-copy p{font-size:clamp(1.04rem,1.29vw,1.32rem);color:#384f45;line-height:1.6;max-width:44ch;margin-top:1rem}
 .story-copy .btn{margin-top:2.2rem}
-.photo-stack{position:relative;aspect-ratio:1.17;perspective:1400px;--fan:1}
-.photo-stack figure{position:absolute;inset:8% 10%;padding:1.7% 1.7% 5.5%;background:#fff;box-shadow:0 1.4rem 2.6rem -1rem #22332451,0 3px 8px #22332420;transform:translate3d(calc(var(--fan) * var(--x)),calc(var(--fan) * var(--y)),0) rotateZ(calc(var(--fan) * var(--angle))) rotateX(calc((1 - var(--fan))*28deg));transform-origin:center;will-change:transform}
-.photo-stack figure:nth-child(1){--angle:-14deg;--x:-4%;--y:0%}
-.photo-stack figure:nth-child(2){--angle:10deg;--x:8%;--y:-4%}
-.photo-stack figure:nth-child(3){--angle:-4deg;--x:-1%;--y:6%}
+.photo-stack{position:relative;aspect-ratio:1.17;--fan:1}
+.photo-stack figure{position:absolute;inset:8% 10%;padding:1.7% 1.7% 5.5%;background:#fff;box-shadow:0 1.4rem 2.6rem -1rem #22332451,0 3px 8px #22332420;isolation:isolate;overflow:hidden;transform:perspective(1300px) translate(calc(var(--fan) * var(--x)),calc(var(--fan) * var(--y))) rotateZ(calc(var(--fan) * var(--angle))) rotateX(calc((1 - var(--fan))*18deg)) rotateY(var(--card-turn,0deg));transform-origin:center}
+.photo-stack figure:nth-of-type(1){z-index:1;--angle:-14deg;--x:-4%;--y:0%}
+.photo-stack figure:nth-of-type(2){z-index:2;--angle:10deg;--x:8%;--y:-4%}
+.photo-stack figure:nth-of-type(3){z-index:3;--angle:-4deg;--x:-1%;--y:6%}
 .photo-stack img{height:100%}
-.turn-photo{position:absolute;bottom:6%;right:6%;z-index:3;box-shadow:0 3px 10px #0f231733}
+.turn-photo{position:absolute;bottom:6%;right:6%;z-index:5;box-shadow:0 3px 10px #0f231733}
 .turn-photo .icon{width:1.65rem;height:1.65rem}
 .journal{padding-bottom:clamp(4.5rem,7.6vw,8rem)}
 .note-image{display:block;position:relative;aspect-ratio:1.34;overflow:hidden;border-radius:.85rem;background:var(--mist)}

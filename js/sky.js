@@ -4,7 +4,11 @@
   const $=s=>document.querySelector(s);
   const {sin,cos,PI,abs,max,min}=Math, tau=2*PI;
   const media=matchMedia('(prefers-reduced-motion: reduce)');
-  const canvas=$('#sky-life'),ctx=canvas.getContext('2d');
+  const canvas=$('#sky-life'),birds=canvas.getContext('2d');
+  // A square backing store keeps the pilot and the wing at one aspect ratio
+  // regardless of page width, zoom, scrolling or mobile browser chrome.
+  const wing=$('#paraglider'),ctx=wing.getContext('2d');
+  ctx.setTransform(2,0,0,2,0,0);
   const home=$('#home'),toggle=$('#motion-control'),pass=$('#pass'),flip=$('#flip');
   let w,h,ratio,active=true,t=0,last=0,raf=0,paused=media.matches;
   let aimX=0,aimY=0,panX=0,panY=0;
@@ -12,7 +16,7 @@
     w=home.clientWidth;h=home.clientHeight;
     ratio=min(2,window.devicePixelRatio||1);
     canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
-    ctx.setTransform(ratio,0,0,ratio,0,0);draw();
+    birds.setTransform(ratio,0,0,ratio,0,0);draw();
   }
   function pause(value){
     paused=value;
@@ -38,15 +42,22 @@
   }
   // Inflated wing cross-sections share a curved span. Each fabric cell has a
   // bowed leading edge, a shaded intake and a narrowing trailing edge.
-  function glider(time){
-    const mobile=w<670, phase=time*.149-.32, turn=.65+.72*sin(phase-.6);
-    const distance=1+.45*cos(phase)+.12*sin(time*.5);
-    const size=(mobile?min(w*.052,25):min(w*.027,49))*distance;
-    const x=w*(mobile?.31+.19*sin(phase):.245+.152*sin(phase)) + panX*26;
-    let y=h*(mobile?.387:.49)+size*.04+sin(time*.41)*h*.018+panY*18;
-    y+=min(scrollY,h)*.25;
-    const bank=-.18*cos(phase)-.09*sin(time*.65);
-    const yaw=turn+.12*cos(time*.49), pitch=-.24+.13*sin(time*.38);
+  function glider(time,scroll){
+    const mobile=w<670, phase=time*.184-.48;
+    // Keep the glider in a three-quarter view even on the return leg.
+    const distance=1+.115*cos(phase)+.052*sin(time*.56);
+    const reach=mobile?max(34,min(w*.096,48)):max(48,min(w*.047,h*.083,82));
+    const size=reach*distance;
+    const center=w*(mobile?.32+.15*sin(phase):.27+.142*sin(phase))+panX*18;
+    const targetX=max(size*1.34+9,min(w-size*1.34-9,center));
+    const skyLevel=mobile?.395:(w<h?.46:.496);
+    const targetY=h*skyLevel+sin(time*.42)*h*.012+panY*10+scroll*.735;
+    // All positioning is by translation. The projection is local to the small canvas.
+    const x=128,y=81;
+    wing.style.transform='translate3d('+(targetX-x).toFixed(2)+'px,'+(targetY-y).toFixed(2)+'px,0)';
+    const bank=-.129*cos(phase)-.055*sin(time*.65);
+    const yaw=.34+.30*sin(phase-.6)+.085*cos(time*.43);
+    const pitch=-.36+.064*sin(time*.38);
     const sy=sin(yaw),cy=cos(yaw),sb=sin(bank),cb=cos(bank),st=sin(pitch),ct=cos(pitch);
     const project=([a,b,c])=>{
       const X=a*cy+c*sy,Z=c*cy-a*sy;
@@ -64,15 +75,15 @@
     const cut=(u,k,belly=0)=>{
       const a=u*1.23;
       const f=1-u*u*.47;
-      const center=-.18+.155*u*u;
-      const profile=[[-.26,.035],[-.07,-.044],[.14,-.072],[.277,-.034],[.31,.012],[.28,.068],[.14,.064],[-.26,.035]][k];
-      return project([sin(a)*1.1,center+.285*(1-cos(a))+profile[1]*f+.106*u*u+belly,profile[0]*f-.16*u*u]);
+      const center=-.20+.18*u*u;
+      const profile=[[-.27,.047],[-.07,-.07],[.14,-.096],[.277,-.061],[.31,.021],[.28,.103],[.14,.093],[-.27,.047]][k];
+      return project([sin(a)*1.1,center+.338*(1-cos(a))+profile[1]*f+.106*u*u+belly,profile[0]*f-.16*u*u]);
     };
     for(let i=0;i<32;i++){
       const u=i/16-1,v=u+.0625;
       const tip=i<2||i>=30,stripe=i===3||i===4||i===27||i===28;
       for(let k=0;k<7;k++){
-        const lit=.82+.14*cos(2.7*u+1.2)+.03*sin(i*6.8);
+        const lit=.89+.1*cos(2.7*u+1.2)+.025*sin(i*6.8);
         const shade=[.9,1.12,1.06,1,.36,.74,.81][k]*lit;
         const base=tip?[25,43,55]:stripe||k===0&&i<10?[254,246,227]:[255,67,34];
         const rgb='rgb('+base.map(c=>Math.round(min(255,c*shade))).join(',')+')';
@@ -80,23 +91,42 @@
         face([cut(u,k),cut(mid,k,-.009),cut(v,k),cut(v,k+1),cut(mid,k+1,-.009),cut(u,k+1)],rgb,k===4?'#251c2080':rgb);
       }
     }
-    // The pilot hangs below the wing with a delayed pendulum motion.
-    const hang=.1*sin(phase+1.3)+.04*sin(time*1.2);
-    const hip=project([hang,.99,-.02]),head=project([hang,.86,.035]);
+    // Both riser groups meet the harness. Knees, boots and the helmet
+    // stay visible when the pilot banks toward the camera.
+    const hang=.082*sin(phase+1.3)+.027*sin(time*1.12);
+    const seat=project([hang,1.04,-.025]),shoulder=project([hang,.885,.025]);
+    const head=project([hang,.79,.045]);
+    const drawDisc=([a,b],radius,fill)=>{
+      ctx.fillStyle=fill;ctx.beginPath();ctx.arc(a,b,radius,0,tau);ctx.fill();
+    };
     for(const side of [-1,1]){
-      const riser=project([hang+side*.062,.78,.025]);
+      const riser=project([hang+side*.095,.755,.04]);
       for(let group=0;group<4;group++){
-        const junction=project([side*(.115+group*.14)+hang*.4,.5+group*.054,.028]);
-        line([riser,junction],'#1a202c90',max(.36,size*.009));
-        for(let j=0;j<3;j++)line([junction,cut(side*(group*.245+j*.105+.035),6)],'#20283785',max(.31,size*.007));
+        const junction=project([side*(.135+group*.157)+hang*.36,.46+group*.072,.032]);
+        line([riser,junction],'#112531db',max(.63,size*.012));
+        for(let j=0;j<3;j++)
+          line([junction,cut(side*(group*.245+j*.105+.035),6)],'#14222cbb',max(.48,size*.008));
       }
-      line([hip,riser],'#141c28',max(.64,size*.022));
-      line([hip,project([hang+side*.032,.98,.137]),project([hang+side*.055,1.095,.18])],'#13212c',max(1,size*.041));
-      line([head,project([hang+side*.119,.903,0]),riser],'#14202a',max(.8,size*.032));
+      line([seat,riser],'#1a2632',max(1.1,size*.025));
+      const elbow=project([hang+side*.136,.921,.032]);
+      line([shoulder,elbow,riser],'#122333',max(1.5,size*.058));
+      line([shoulder,elbow],'#f24f25',max(1.1,size*.039));
+      drawDisc(riser,size*.024,'#0f1a23');
+      const knee=project([hang+side*.067,1.014,.174+side*.023]);
+      const foot=project([hang+side*.097,1.19+side*.027,.218]);
+      const toe=project([hang+side*.105,1.195+side*.027,.301]);
+      line([seat,knee,foot],'#142432',size*.066);
+      line([foot,toe],'#0c1821',size*.08);
+      line([knee,foot],'#294258',size*.024);
     }
-    line([hip,project([hang,.918,-.057]),head],'#12202d',size*.13);
-    line([hip,project([hang,.92,-.043])],'#a03620',size*.048);
-    ctx.fillStyle='#101d29';ctx.beginPath();ctx.arc(head[0],head[1]-size*.045,size*.052,0,tau);ctx.fill();
+    line([seat,project([hang-.058,.96,-.057]),shoulder],'#081a25',size*.218);
+    line([seat,project([hang+.015,.922,-.035]),shoulder],'#d74422',size*.131);
+    line([seat,project([hang-.044,.939,-.028]),shoulder],'#183449',size*.101);
+    line([seat,project([hang,.93,.065])],'#101a22',size*.028);
+    drawDisc(head,size*.081,'#081b28');
+    drawDisc([head[0],head[1]-size*.022],size*.068,'#ff6c3e');
+    drawDisc([head[0]+size*.02,head[1]+size*.019],size*.053,'#102632');
+    line([[head[0]-.036*size,head[1]-.058*size],[head[0]+.018*size,head[1]-.072*size]],'#fff3dc',max(.7,size*.016));
     faces.sort((a,b)=>a[1]-b[1]);
     for(const [pts,z,color,edge] of faces){
       ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));
@@ -117,22 +147,30 @@
       const y=h*((compact?.152:.178)+.016*cos(a)+i*.004)+panY*8+scrollY*.23;
       const r=(compact?3.3:5.3)*(1+.7*d);
       const flap=sin(time*5+i)*Math.pow(max(0,sin(.81*time+i)),4);
-      ctx.save();ctx.translate(x,y);ctx.rotate(-.11+.35*sin(a)+i*.04);
-      ctx.scale(r*(.55+.45*abs(cos(a))),r);
-      ctx.fillStyle='rgba(10,29,44,'+(.54+d*.36)+')';
+      birds.save();birds.translate(x,y);birds.rotate(-.11+.35*sin(a)+i*.04);
+      birds.scale(r*(.55+.45*abs(cos(a))),r);
+      birds.fillStyle='rgba(10,29,44,'+(.54+d*.36)+')';
       for(const sign of [1,-1]){
-        ctx.beginPath();ctx.moveTo(0,.09);
-        ctx.quadraticCurveTo(sign*.44,-.09+flap*.32,sign,-.26+flap*.65);
-        ctx.quadraticCurveTo(sign*.61,-.26+flap*.26,sign*.36,-.22+flap*.24);
-        ctx.lineTo(0,-.055);ctx.closePath();ctx.fill();
+        birds.beginPath();birds.moveTo(0,.09);
+        birds.quadraticCurveTo(sign*.44,-.09+flap*.32,sign,-.26+flap*.65);
+        birds.quadraticCurveTo(sign*.61,-.26+flap*.26,sign*.36,-.22+flap*.24);
+        birds.lineTo(0,-.055);birds.closePath();birds.fill();
       }
-      ctx.restore();
+      birds.restore();
     }
   }
   function draw(){
-    if(!w)return;
-    ctx.clearRect(0,0,w,h);ctx.globalAlpha=max(0,min(1,1.15-scrollY/h*1.6));
-    glider(t);flock(t);ctx.globalAlpha=1;
+    if(!w||!h)return;
+    const scroll=max(0,min(scrollY,h)), p=scroll/h;
+    birds.clearRect(0,0,w,h);
+    birds.globalAlpha=max(0,min(1,1.15-p*1.6));
+    if(birds.globalAlpha)flock(t);
+    const visibility=max(0,min(1,(.345-p)/.128));
+    wing.style.opacity=String(visibility);
+    if(visibility){
+      ctx.clearRect(0,0,256,256);
+      glider(t,scroll);
+    }
   }
   function frame(now){
     raf=0;
@@ -149,22 +187,16 @@
     wake();
   }
   function wake(){if(!raf&&active&&!paused&&!document.hidden)raf=requestAnimationFrame(frame)}
-  new IntersectionObserver(items=>{active=items[0].isIntersecting;wake()}).observe(home);
+  new IntersectionObserver(items=>{active=items[0].isIntersecting;if(active&&paused)draw();wake()}).observe(home);
+  new ResizeObserver(()=>{
+    if(home.clientWidth!==w||home.clientHeight!==h)resize();
+  }).observe(home);
   window.addEventListener('resize',resize);
+  window.addEventListener('scroll',()=>{if(paused&&active)draw()},{passive:true});
   document.addEventListener('visibilitychange',wake);
   document.addEventListener('close',wake,true);
   resize();pause(paused);
 
-  // Printable Code 128C for the twelve digits on the creator pass.
-  const sequence=[105,20,25,1,10,37,29];
-  const check=sequence.reduce((s,v,i)=>s+v*(i||1),0)%103;
-  const widths='212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112'.split(' ');
-  let offset=10,paths='';
-  for(const symbol of [...sequence,check,106]){
-    [...widths[symbol]].forEach((v,i)=>{if(i%2===0)paths+='M'+offset+' 0h'+v+'v30h-'+v+'Z';offset+=Number(v)});
-  }
-  $('#barcode').setAttribute('viewBox','0 0 '+(offset+10)+' 30');
-  $('#barcode').innerHTML='<path fill="#102f29" d="'+paths+'"/>';
   $('#creator').onclick=()=>{flip.setAttribute('aria-pressed','false');pass.showModal()};
   flip.onclick=()=>flip.setAttribute('aria-pressed',flip.getAttribute('aria-pressed')!=='true');
   $('#pass-close').onclick=()=>pass.close();

@@ -1,6 +1,6 @@
 # Project credits
 
-**Hike Planner 3D** was created for Aditya Pagariya’s web development project.
+**Hike Planner** was created for Aditya Pagariya’s web development project.
 
 ## Illustrations and map data
 

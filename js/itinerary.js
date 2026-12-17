@@ -48,7 +48,7 @@ const Itinerary = (() => {
     const stamp = now.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
     const escape = text => text.replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,'\\$&');
     const day = i => iso(dayAt(p.start,i)).replace(/-/g,'');
-    const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hike Planner 3D//Hiking Trip Planner//EN','CALSCALE:GREGORIAN'];
+    const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hike Planner//Hiking Trip Planner//EN','CALSCALE:GREGORIAN'];
     j.days.forEach(([name,km,story],i) => lines.push(
       'BEGIN:VEVENT','UID:'+p.key+'-'+i+'@hike-planner.local','DTSTAMP:'+stamp,
       'DTSTART;VALUE=DATE:'+day(i),'DTEND;VALUE=DATE:'+day(i+1),
@@ -62,7 +62,7 @@ const Itinerary = (() => {
   function sheet(p, j) {
     const list = j.days.map(([name,km,story],i) =>
       `<section><small>Day ${pad(i+1)}${p.start?' / '+date(p.start,i,false):''}</small><h3>${name}<b>${km} km</b></h3><p>${story}</p></section>`).join('');
-    return `<div class="paper"><small>Hike Planner 3D &nbsp; / &nbsp; ${j.area}</small>
+    return `<div class="paper"><small>Hike Planner &nbsp; / &nbsp; ${j.area}</small>
       <h1>${j.name}</h1><h2>${j.title}</h2><p>${range(p,j)} &nbsp; · &nbsp; ${group(p)}</p>
       <p><strong>${j.days.length} days &nbsp; / &nbsp; ${j.km} km &nbsp; / &nbsp; ${j.pace}</strong></p>
       ${list}
@@ -72,7 +72,7 @@ const Itinerary = (() => {
   }
   function documentHTML(p,j) {
     return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-      <title>${j.name} · Hike Planner 3D</title><style>
+      <title>${j.name} · Hike Planner</title><style>
       *{box-sizing:border-box}body{font:16px/1.53 system-ui,sans-serif;color:#14392f;background:#eef1ea;margin:0}
       .paper{max-width:780px;background:#fff;margin:auto;padding:clamp(22px,6vw,70px);border-top:10px solid #165744}
       h1,h2,h3,p,ul{margin:0}h1{font-size:clamp(36px,9vw,78px);letter-spacing:-.06em}h2{font-size:23px;letter-spacing:-.04em}

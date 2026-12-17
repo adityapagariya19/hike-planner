@@ -141,13 +141,16 @@
     });
     if(ar.top<h+80&&ar.bottom>-100||reduced){
       const entry=reduced?0:1-ease(clamp((h-ar.top)/h)),exit=reduced?0:clamp(-ar.top/(ar.height*.9));
-      planet.style.transform=`translate3d(${18*entry}%,${13*exit}%,0) scale(${1-.43*entry+.18*exit}) rotate(${-18*entry+11*exit}deg)`;
+      // Only the two canvas layers zoom. Labels, drag controls and the tour stay level.
+      planet.style.transform=`translate(${9*entry}%,${-3*exit}%) scale(${1-.26*entry-.08*exit})`;
       atlas.style.setProperty('--lift-off',entry);
       atlas.style.setProperty('--stars-y',((entry-exit)*5)+'%');
     }
     if(pr.top<h+60&&pr.bottom>-60||reduced){
       const p=reduced?.5:clamp((h-pr.top)/(h+pr.height));
-      polaroids.style.transform=`perspective(1200px) rotateY(${(p-.5)*23}deg) translateY(${(p-.5)*-8}%)`;
+      polaroids.style.setProperty('--card-turn',((p-.5)*14)+'deg');
+      polaroids.style.setProperty('--fan',reduced?1:ease(clamp((h-pr.top)/(.57*h))));
+      polaroids.style.translate='0 '+((p-.5)*-6)+'%';
     }
     qs.forEach((top,i)=>{
       const q=reduced?1:ease(clamp((h-top)/(h*.27)));

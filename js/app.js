@@ -86,11 +86,23 @@
     if(turning)return;
     turning=true;
     const top=$$('figure',stack).at(-1);
-    const anim=move(top,[{transform:getComputedStyle(top).transform,opacity:1},{transform:'translate3d(14%,-8%,100px) rotateY(-19deg) rotateZ(5deg)',opacity:1,offset:.48},{transform:'translate3d(48%,-8%,165px) rotateY(76deg) rotateZ(11deg)',opacity:0}],610);
-    if(anim)await anim.finished;
-    stack.prepend(top);
-    $$('figure',stack).forEach((el,i)=>move(el,[{opacity:.8,transform:'rotate('+(i===2?9:-3)+'deg) scale(.97)'},{opacity:1,transform:getComputedStyle(el).transform}],520));
-    turning=false;
+    const still=reduced.matches||document.documentElement.classList.contains('motion-still');
+    try{
+      if(!still){
+        const tilt=move(top,[
+          {transform:getComputedStyle(top).transform,opacity:1},
+          {transform:'perspective(1000px) translate(15%,-8%) rotateY(-16deg) rotateZ(6deg)',opacity:1,offset:.5},
+          {transform:'perspective(1000px) translate(54%,-6%) rotateY(72deg) rotateZ(13deg)',opacity:0}
+        ],570);
+        if(tilt)await tilt.finished;
+      }
+      const previous=$$('figure',stack).map(el=>[el,getComputedStyle(el).transform]);
+      stack.prepend(top);
+      if(!still)for(const [el,from] of previous){
+        const to=getComputedStyle(el).transform;
+        move(el,[{transform:el===top?'rotate(-7deg) scale(.92)':from,opacity:el===top?0:1},{transform:to,opacity:1}],420);
+      }
+    }finally{turning=false}
   }
 
   // Featured locations and their terrain chapters
@@ -251,8 +263,6 @@
       if(p!==oldProgress)syncTrail(p);
     }
     if(!reduced.matches){
-      const box=stack.getBoundingClientRect();
-      if(box.top<vh&&box.bottom>0)stack.style.setProperty('--fan',clamp((vh-box.top)/(vh*.62)));
       const end=$('.footer-art'), b=end.getBoundingClientRect();
       if(b.top<vh)end.style.setProperty('--lift',-18*clamp(1-(vh-b.top)/b.height)+'%');
     }
@@ -330,8 +340,8 @@
   }
   const pages={
     trip:id=>planner.render('trip',id), saved:savedPage, edit:()=>planner.render('edit'), plan:key=>planner.render('plan',key), note:articlePage, filters:filterPage,
-    menu:()=>'<div class="panel-content plain">'+fieldTitle('Explore',icon('compass')+'Hike Planner 3D')+'<nav class="menu">'+$('.main-nav').innerHTML+'<a href="#about">Our story</a><a href="#questions">FAQs</a><button data-action="saved">Saved journeys</button></nav>'+btn('Plan a trip','plan')+'</div>',
-    privacy:()=>'<div class="panel-content plain story-page">'+fieldTitle('Privacy &amp; credits','Hike Planner 3D')+'<h3>On your device</h3><p>This page keeps your bookmarks, walking plans, notes and checklist in local browser storage. You can clear those entries below. Downloaded copies stay on your device.</p><h3>About this collection</h3><p>Hike Planner 3D is an original design concept. The landscapes are generated illustrations, the 3D models are procedural and the itineraries are editorial suggestions. This site is for inspiration and planning only.</p><h3>Type &amp; sound</h3><p>Barlow Condensed, Caveat, DM Sans, Manrope and DM Mono are distributed under the SIL Open Font License. The ambient sound is synthesised in the browser. The globe uses Natural Earth coastlines with illustrative relief and clouds.</p><div class="export-row">'+btn('Clear saved data','confirm-clear','outline')+'</div></div>',
+    menu:()=>'<div class="panel-content plain">'+fieldTitle('Explore',icon('compass')+'Hike Planner')+'<nav class="menu">'+$('.main-nav').innerHTML+'<a href="#about">Our story</a><a href="#questions">FAQs</a><button data-action="saved">Saved journeys</button></nav>'+btn('Plan a trip','plan')+'</div>',
+    privacy:()=>'<div class="panel-content plain story-page">'+fieldTitle('Privacy &amp; credits','Hike Planner')+'<h3>On your device</h3><p>This page keeps your bookmarks, walking plans, notes and checklist in local browser storage. You can clear those entries below. Downloaded copies stay on your device.</p><h3>About this collection</h3><p>Hike Planner is an original design concept. The landscapes are generated illustrations, the 3D models are procedural and the itineraries are editorial suggestions. This site is for inspiration and planning only.</p><h3>Type &amp; sound</h3><p>Barlow Condensed, Caveat, DM Sans, Manrope and DM Mono are distributed under the SIL Open Font License. The ambient sound is synthesised in the browser. The globe uses Natural Earth coastlines with illustrative relief and clouds.</p><div class="export-row">'+btn('Clear saved data','confirm-clear','outline')+'</div></div>',
     confirm:()=>'<div class="panel-content plain">'+fieldTitle('Clear your data?','Privacy')+'<p class="intro">This removes all your trip plans and bookmarks from this browser.</p><div class="export-row">'+btn('Keep my data','back')+btn('Clear data','delete','outline')+'</div></div>'
   };
   function show(kind,value,mode='push'){

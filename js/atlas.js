@@ -1,4 +1,4 @@
-/* Hike Planner 3D's world atlas. The GPU and CPU backends use one spherical projection.
+/* Hike Planner's world atlas. The GPU and CPU backends use one spherical projection.
    All longitudes and latitudes are in radians during projection. */
 'use strict';
 (() => {
@@ -295,22 +295,23 @@
   pane.onpointerdown=e=>{
     if(e.button!==0||e.target.closest('button'))return;
     const r=pane.getBoundingClientRect();
-    drag={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,ox:r.left,oy:r.top,travel:0};
+    drag={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,sx:w/Math.max(r.width,1),sy:h/Math.max(r.height,1),travel:0};
     spin=tilt=0;tour(false);frozen=false;busy=false;elapsed=duration;pane.setPointerCapture(e.pointerId);
   };
   pane.onpointermove=e=>{
     if(!drag)return;
     const dx=e.clientX-drag.lx,dy=e.clientY-drag.ly;
     drag.travel+=abs(dx)+abs(dy);
-    spin=-dx/max(35,R);tilt=dy/max(35,R);lon+=spin;lat=clamp(lat+tilt,-1.54,1.54);
+    spin=-dx*drag.sx/max(35,R);tilt=dy*drag.sy/max(35,R);lon+=spin;lat=clamp(lat+tilt,-1.54,1.54);
     drag.lx=e.clientX;drag.ly=e.clientY;
     if(still){playing=false;draw()}else wake();
   };
   pane.onpointerup=e=>{
     if(!drag)return;
-    const {travel,ox,oy}=drag;drag=null;
+    const {travel}=drag;drag=null;
+    const bounds=pane.getBoundingClientRect();
     if(travel<7){
-      const hit=spots.findIndex(([x,y,z])=>z>0&&Math.hypot(x+ox-e.clientX,y+oy-e.clientY)<16);
+      const hit=spots.findIndex(([x,y,z])=>z>0&&Math.hypot(x*bounds.width/w+bounds.left-e.clientX,y*bounds.height/h+bounds.top-e.clientY)<16);
       if(hit>=0)choose(hit);
     }
     if(still)spin=tilt=0;

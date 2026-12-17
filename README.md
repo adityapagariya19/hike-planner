@@ -2,7 +2,7 @@
 
 **Explore six hiking routes, follow the terrain day by day and build a personal itinerary.**
 
-Website created by **Aditya Pagariya**  
+Website created by **Aditya Pagariya**
 
 ![A hiker crossing the Seceda ridgeline in the Dolomites](images/dolomites.webp)
 
@@ -73,4 +73,3 @@ Tests cover asset links, route data, stored plans, leap days, year boundaries, i
 
 See [CREDITS.md](CREDITS.md) for artwork, fonts and map data.
 
-# hike-planner

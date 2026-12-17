@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-  <meta name="description" content="Explore six hiking routes with Hike Planner 3D. Fly over a mountain trail in 3D, read the field journal and make your own day-by-day plan.">
+  <meta name="description" content="Explore six hiking routes with Hike Planner. Fly over the mountains in 3D and make your own day-by-day itinerary.">
   <meta name="author" content="Aditya Pagariya">
   <meta name="theme-color" content="#112e29">
-  <title>Hike Planner — Interactive Hiking Trails & Trip Planning</title>
+  <title>Hike Planner</title>
   <link rel="icon" href="images/summit.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/barlow.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="images/dolomites.webp" as="image">
@@ -62,7 +62,7 @@
   <a class="skip-link" href="#journeys">Skip to journeys</a>
   <header class="site-header" id="header">
     <div class="nav-inner">
-      <a href="#home" class="brand" aria-label="Hike Planner 3D home"><svg viewBox="0 0 54 35" aria-hidden="true"><path d="M0 34 20 1l6.7 11.2L33.4 1 54 34H28.8l-5-8h15.5l-5.8-9.6L23 34h-9l8.1-13.9L20 16.6 9.4 34Z" fill="currentColor"/></svg><span>Hike Planner </span></a>
+      <a href="#home" class="brand" aria-label="Hike Planner home"><svg viewBox="0 0 54 35" aria-hidden="true"><path d="M0 34 20 1l6.7 11.2L33.4 1 54 34H28.8l-5-8h15.5l-5.8-9.6L23 34h-9l8.1-13.9L20 16.6 9.4 34Z" fill="currentColor"/></svg><span>Hike Planner</span></a>
       <nav class="main-nav" aria-label="Main"><a href="#journeys">Hiking routes</a><a href="#flyover">3D trail</a><a href="#atlas">World atlas</a><a href="#crossing">Trail map</a><a href="#journal">Field notes</a></nav>
       <div class="nav-tools">
         <button class="saved-link" data-action="saved" aria-label="Saved journeys" title="Saved journeys"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg><span id="save-count" hidden></span></button>
@@ -107,6 +107,7 @@
       </div>
       </div>
       <canvas id="sky-life" aria-hidden="true"></canvas>
+      <canvas id="paraglider" width="512" height="512" aria-hidden="true"></canvas>
       <div class="hero-controls">
         <div class="hero-info">
           <div class="feature-copy" aria-live="polite">
@@ -122,7 +123,7 @@
         <button type="button" id="creator" class="credit" aria-haspopup="dialog" title="Open creator pass">
           <span class="made-by">Website created by</span>
           <span class="signature">Aditya Pagariya</span>
-          <span class="prn">PRN 202501103729</span>
+          <span class="creator-id">PRN 202501103729</span>
         </button>
         <div class="switcher" role="group" aria-label="Change featured journey">
           <div class="counter">
@@ -149,9 +150,11 @@
           <a href="#journeys" class="quiet">Skip to journeys</a>
         </div>
         <div class="fly-visual" id="fly-visual">
-          <canvas id="terrain" aria-hidden="true"></canvas>
-          <canvas id="trail-line" aria-hidden="true"></canvas>
-          <div class="pin-label" id="terrain-flag" aria-hidden="true"></div>
+          <div class="relief-art" aria-hidden="true">
+            <canvas id="terrain"></canvas>
+            <canvas id="trail-line"></canvas>
+            <div class="pin-label" id="terrain-flag"></div>
+          </div>
           <div class="model-tools">
             <button class="reset" id="lighting" title="Switch to twilight" aria-label="Switch to twilight" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-night"/></svg></button>
             <span><svg class="icon" aria-hidden="true"><use href="#i-rotate"/></svg>Drag to rotate</span>
@@ -189,11 +192,15 @@
     </section>
     <section class="atlas" id="atlas" aria-labelledby="atlas-title">
       <canvas class="night-sky" aria-hidden="true"></canvas>
-      <div class="planet" id="planet">
-        <canvas class="earth" aria-hidden="true"></canvas>
-        <canvas class="airspace" aria-hidden="true"></canvas>
-        <div class="planet-hint"><svg class="icon" aria-hidden="true"><use href="#i-rotate"/></svg>Drag the globe</div>
-        <button class="reset globe-home" title="Recenter globe" aria-label="Recenter globe"><svg class="icon" aria-hidden="true"><use href="#i-restore"/></svg></button>
+      <div class="planet">
+        <div class="orb-body" id="planet">
+          <canvas class="earth" aria-hidden="true"></canvas>
+          <canvas class="airspace" aria-hidden="true"></canvas>
+        </div>
+        <div class="planet-tools">
+          <div class="planet-hint"><svg class="icon" aria-hidden="true"><use href="#i-rotate"/></svg>Drag the globe</div>
+          <button class="reset globe-home" title="Recenter globe" aria-label="Recenter globe"><svg class="icon" aria-hidden="true"><use href="#i-restore"/></svg></button>
+        </div>
       </div>
       <div class="atlas-copy">
         <div class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-world"/></svg>World atlas</div>
@@ -220,7 +227,7 @@
           <h2 class="display" id="crossing-title">Madeira</h2>
         </div>
         <div class="folio" aria-hidden="true">
-          <div class="hinges"></div>
+          <div class="map-volume"><div class="hinges"></div></div>
           <div class="pocket-compass">
             <div class="rim"></div><div class="rim"></div><div class="rim"></div>
             <div class="dial"><svg viewBox="-100 -100 200 200" class="bearings"></svg></div>
@@ -244,9 +251,9 @@
         <button class="btn dark" data-action="plan">Plan a trip</button>
       </div>
       <div class="photo-stack" aria-label="Walking journal photographs">
-        <figure data-caption="The day before the walk"><img src="images/map.webp" alt="Two friends sharing a trail map." loading="lazy"></figure>
-        <figure data-caption="Last light at the rifugio"><img src="images/hut.webp" alt="A mountain hut at dusk." loading="lazy"></figure>
-        <figure data-caption="A morning in the Dolomites"><img src="images/walkers.webp" alt="Two hikers crossing a meadow in misty mountains." loading="lazy"></figure>
+        <figure data-caption="The day before the walk"><img src="images/map.webp" alt="Two friends sharing a trail map." loading="eager" decoding="async"></figure>
+        <figure data-caption="Last light at the rifugio"><img src="images/hut.webp" alt="A mountain hut at dusk." loading="eager" decoding="async"></figure>
+        <figure data-caption="A morning in the Dolomites"><img src="images/walkers.webp" alt="Two hikers crossing a meadow in misty mountains." loading="eager" decoding="async"></figure>
         <button class="turn-photo round" data-action="photo" aria-label="Show next photograph"><svg class="icon" aria-hidden="true"><use href="#i-rotate"/></svg></button>
       </div>
     </section>
@@ -275,7 +282,7 @@
   </main>
   <footer class="footer">
     <div class="footer-nav">
-      <a href="#home" class="brand" aria-label="Hike Planner 3D home"><svg viewBox="0 0 54 35" aria-hidden="true"><path d="M0 34 20 1l6.7 11.2L33.4 1 54 34H28.8l-5-8h15.5l-5.8-9.6L23 34h-9l8.1-13.9L20 16.6 9.4 34Z" fill="currentColor"/></svg><span>Hike Planner <sup>3D</sup></span></a>
+      <a href="#home" class="brand" aria-label="Hike Planner home"><svg viewBox="0 0 54 35" aria-hidden="true"><path d="M0 34 20 1l6.7 11.2L33.4 1 54 34H28.8l-5-8h15.5l-5.8-9.6L23 34h-9l8.1-13.9L20 16.6 9.4 34Z" fill="currentColor"/></svg><span>Hike Planner</span></a>
       <nav aria-label="Footer"><a href="#journeys">Hiking routes</a><a href="#flyover">3D trail</a><a href="#atlas">World atlas</a><a href="#crossing">Trail map</a><a href="#journal">Field notes</a><a href="#about">Our story</a><a href="#questions">FAQs</a></nav>
       <a href="#home" class="quiet">Back to top</a>
     </div>
@@ -288,18 +295,19 @@
       <button class="ticket" id="flip" aria-label="Turn creator pass over" aria-pressed="false">
         <span class="ticket-face ticket-front">
           <span class="ticket-photo">
-            <span class="pass-brand"><svg viewBox="0 0 54 35" aria-hidden="true"><path d="M0 34 20 1l6.7 11.2L33.4 1 54 34H28.8l-5-8h15.5l-5.8-9.6L23 34h-9l8.1-13.9L20 16.6 9.4 34Z" fill="currentColor"/></svg><span>Hike Planner <sup>3D</sup></span></span>
+            <span class="pass-brand"><svg viewBox="0 0 54 35" aria-hidden="true"><path d="M0 34 20 1l6.7 11.2L33.4 1 54 34H28.8l-5-8h15.5l-5.8-9.6L23 34h-9l8.1-13.9L20 16.6 9.4 34Z" fill="currentColor"/></svg><span>Hike Planner</span></span>
             <span class="pass-stamp">CREATOR<br>PASS</span>
           </span>
-          <span class="ticket-bio"><span class="micro">Website created by</span><strong id="pass-title">Aditya Pagariya</strong><span class="prn">PRN 202501103729</span></span>
-          <span class="ticket-stub"><svg id="barcode" aria-hidden="true" preserveAspectRatio="none"></svg><span class="signature">Aditya Pagariya</span></span>
+          <span class="ticket-bio"><span class="micro">Website created by</span><strong id="pass-title">Aditya Pagariya</strong></span>
+          <span class="ticket-stub"><svg id="pass-ridge" aria-hidden="true" viewBox="0 0 154 44">
+              <path d="M4 37 26 15 38 23 60 3 74 19 85 12 108 30 122 19 150 37 M8 39H147 M47 15 53 18 60 13 66 18 71 16 M107 30 116 31" fill="none" stroke="#153c33" stroke-width="2.7" stroke-linejoin="round"/>
+            </svg><span class="signature">Aditya Pagariya</span></span>
         </span>
         <span class="ticket-face ticket-back">
-          <span class="micro">Hike Planner 3D / Behind the scenes</span>
+          <span class="micro">Hike Planner / Behind the scenes</span>
           <span class="signature">Aditya Pagariya</span>
           <span class="ticket-quote">Six hikes, a folding island map and a globe you can spin offline.</span>
           <span class="back-tech">HTML · CSS · JavaScript<br>Canvas · WebGL</span>
-          <span class="prn">PRN 202501103729</span>
         </span>
       </button>
     </div>

@@ -1,7 +1,6 @@
 /* Chapter navigation and depth cues */
 .brand{white-space:nowrap;gap:.45rem;font-size:clamp(1.36rem,2vw,1.95rem)}
 .brand svg{width:1.38em}
-.brand sup,.pass-brand sup{font:700 .45em/1 DM;border:.095em solid currentColor;border-radius:.32em;padding:.15em .25em;vertical-align:.66em;letter-spacing:0}
 .main-nav,.footer-nav nav{gap:clamp(1.1rem,2.08vw,2.15rem)}
 .footer-nav nav{flex-wrap:wrap;row-gap:1rem}
 .footer-art{perspective:1200px}
@@ -23,9 +22,9 @@
 .card-save{translate:calc(-1 * var(--splay,0) * 12px) calc(var(--depth,0) * 19px)}
 .collection .display,.story .display,.journal .display,.questions .display{transform-origin:bottom left}
 .night-sky{scale:1.12;translate:0 var(--stars-y,0)}
-.atlas-copy{transform:perspective(900px) rotateY(calc(24deg * var(--lift-off,0))) translateX(calc(-80px * var(--lift-off,0)))}
-.planet{transform-origin:50% 50%}
-.photo-stack{transform-style:preserve-3d}
+.atlas-copy{transform:translateX(calc(-48px * var(--lift-off,0)))}
+/* Each print is one painted plane. The fan never shares a depth buffer. */
+.photo-stack{isolation:isolate;transform-style:flat}
 .faq-list details{position:relative;border:0}
 .faq-list details:before{content:"";position:absolute;inset:auto 0 0;height:1px;background:var(--line);transform:scaleX(var(--line-scale,1));transform-origin:left}
 .faq-list summary{transform:translateX(calc(var(--faq-enter,0)*2rem))}
@@ -49,8 +48,9 @@
 .fold-tabs{display:flex;gap:.6rem;max-width:25rem}
 .fold-tabs button{border-top:2px solid #d0e6dc55;color:#d2e2db;flex:1;text-align:left;min-height:44px;font-size:.92rem}
 .fold-tabs button[aria-current=step],.fold-tabs button:hover{color:white;border-color:#ff926b;font-weight:700}
-.folio{position:relative;width:min(100%,93svh);aspect-ratio:1200/820;grid-area:2/2/4/3;justify-self:center;align-self:center;perspective:1450px;transform-style:preserve-3d;pointer-events:none;container-type:inline-size}
-.folio:before{content:"";background:radial-gradient(ellipse closest-side,#010d0ad4,#0518158a 65%,transparent);position:absolute;inset:8% -12% -29%;filter:blur(30px);transform:translateZ(-160px)}
+.folio{position:relative;width:min(100%,93svh);aspect-ratio:1200/820;grid-area:2/2/4/3;justify-self:center;align-self:center;isolation:isolate;pointer-events:none;container-type:inline-size}
+.map-volume{position:absolute;inset:0;z-index:1;perspective:1450px;isolation:isolate;transform-style:flat}
+.folio:before{content:"";background:radial-gradient(ellipse closest-side,#010d0ad4,#0518158a 65%,transparent);position:absolute;inset:8% -12% -29%;filter:blur(30px);z-index:0}
 .hinges,.leaf,.chart,.chart svg{position:absolute;inset:0}
 .hinges{transform-style:preserve-3d}
 .leaf{width:calc(100% / 6 + .56px);overflow:hidden;transform-origin:left;box-shadow:0 7px 20px -15px #011b19}
@@ -61,17 +61,17 @@
 .walked{stroke-dasharray:1;stroke-dashoffset:var(--stroke,1)}
 .folio[data-point="0"] .point-0,.folio[data-point="1"] .point-1,.folio[data-point="2"] .point-2,.folio[data-point="3"] .point-3{fill:#ce482b;stroke:white;stroke-width:2}
 /* Metal bezel, enamel dial, raised pointer and a separate glass surface. */
-.pocket-compass{--steel:conic-gradient(from 22deg,#fdfdf9,#657479 9%,#353d3b,#b7c1bc 21%,#fff,#848f89,#e5e8db 45%,#afb5a8,#34433e 63%,#8b958d,#f6f9ef 83%,#828f89,#f0f4ec);position:absolute;top:67%;left:2.5%;width:23%;aspect-ratio:1;transform:translate3d(var(--lift,0%),0,32px) rotateX(21deg) rotateZ(var(--tilt,0deg));transform-style:preserve-3d;border-radius:50%;background:#18231d;box-shadow:1.2cqw 2.15cqw 1.2cqw #04181170,2.3cqw 3.2cqw 3.4cqw #04181170}
+.pocket-compass{--steel:conic-gradient(from 22deg,#fdfdf9,#657479 9%,#353d3b,#b7c1bc 21%,#fff,#848f89,#e5e8db 45%,#afb5a8,#34433e 63%,#8b958d,#f6f9ef 83%,#828f89,#f0f4ec);position:absolute;top:67%;left:2.5%;width:23%;aspect-ratio:1;z-index:3;isolation:isolate;transform:perspective(850px) translateX(var(--lift,0%)) rotateX(18deg) rotateZ(var(--tilt,0deg));transform-style:flat;border-radius:50%;background:#18231d;box-shadow:1.2cqw 2.15cqw 1.2cqw #04181170,2.3cqw 3.2cqw 3.4cqw #04181170}
 .rim,.dial,.glass,.pointer{position:absolute;inset:0;border-radius:50%}
-.rim{background:var(--steel);border:1px solid #595d58;transform:translateZ(.5cqw)}
-.rim:nth-child(2){background:repeating-conic-gradient(#414949 0 1deg,#9fa6a0 1deg 2deg);transform:translateZ(.92cqw)}
-.rim:nth-child(3){transform:translateZ(1.3cqw);box-shadow:inset 0 0 .25cqw #fff}
-.dial{inset:6%;transform:translateZ(1.4cqw);background:radial-gradient(#284842,#051615);border:.35cqw solid #1a2622;box-shadow:inset 0 0 1.8cqw #000}
+.rim{background:var(--steel);border:1px solid #595d58;z-index:1;transform:translateY(-1.4%)}
+.rim:nth-child(2){background:repeating-conic-gradient(#414949 0 1deg,#9fa6a0 1deg 2deg);z-index:2;transform:translateY(-2.9%)}
+.rim:nth-child(3){z-index:3;transform:translateY(-4%);box-shadow:inset 0 0 .25cqw #fff}
+.dial{inset:2% 6% 10%;z-index:4;background:radial-gradient(#284842,#051615);border:.35cqw solid #1a2622;box-shadow:inset 0 0 1.8cqw #000}
 .bearings{display:block;width:100%;height:100%}
-.pointer{inset:12%;transform:translateZ(2cqw) rotateZ(var(--direction));filter:drop-shadow(.4cqw .5cqw .3cqw #0009)}
+.pointer{inset:8% 12% 16%;z-index:5;transform:rotate(var(--direction,0deg));filter:drop-shadow(.4cqw .5cqw .3cqw #0009)}
 .pointer div{position:absolute;inset:0;clip-path:polygon(50% 0,63% 50%,50% 100%,37% 50%);background:conic-gradient(#e9553f 0 25%,#a9bdbb 25% 50%,#eff2e7 50% 75%,#9f3323 75%)}
 .pointer:after{content:"";position:absolute;inset:42%;background:radial-gradient(circle,#1e312e 18%,#253531 30%,#fff 36%,#767f7a 66%);border-radius:50%}
-.glass{inset:6%;transform:translateZ(2.17cqw);background:linear-gradient(131deg,#fff3,transparent 32%,#fff2 33%,transparent 70%);box-shadow:inset .16cqw .16cqw .98cqw #ffffff76}
+.glass{inset:2% 6% 10%;z-index:6;background:linear-gradient(131deg,#fff3,transparent 32%,#fff2 33%,transparent 70%);box-shadow:inset .16cqw .16cqw .98cqw #ffffff76}
 
 @media(max-width:1150px){
   .main-nav{gap:1.35rem}.main-nav a{font-size:.92rem}
@@ -142,10 +142,9 @@
 
 @media(max-width:340px){
   .brand{font-size:.975rem;gap:.25rem}
-  .brand sup{margin-left:.22em}
   .nav-inner .brand svg{width:1.35em}
   .credit .signature{font-size:1.36rem}
-  .credit .prn,.credit .made-by{font-size:.64rem}
+  .credit .creator-id,.credit .made-by{font-size:.64rem}
   .filters button{font-size:.813rem}
   .fly-copy p{font-size:.92rem}
   .fly-copy .trail-buttons .btn,.fly-copy .trail-day{font-size:.74rem}
@@ -163,7 +162,7 @@
   .hero-info .facts{margin:.4rem 0 1rem}
   .nav-inner{height:4.5rem}
   .credit .signature{font-size:1.48rem}
-  .credit .made-by,.credit .prn{font-size:.63rem}
+  .credit .made-by,.credit .creator-id{font-size:.63rem}
   .hero-controls .switcher{width:11.65rem}
   .hero-controls .counter{gap:.36rem}
   .hero-actions .btn{font-size:.82rem;min-height:2.75rem}
