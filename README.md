@@ -1,4 +1,4 @@
-# Hike Planner 3D
+# Hike Planner
 
 **Explore six hiking routes, follow the terrain day by day and build a personal itinerary.**
 
